@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StarMaker Live Video Prep</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">SM</div>
+        <div>
+          <h1>StarMaker Live Video Prep</h1>
+          <p class="subtitle">Exact 720&times;1280 High L3.1 &middot; 0 B-frames &middot; 15 fps &middot; 90k timescale &middot; 44.1 kHz AAC &middot; No SEI &middot; vStart=0 / aStart=0</p>
+        </div>
+      </div>
+      <div class="status-pills">
+        <span id="ffmpegPill" class="pill pill-muted">Checking FFmpeg...</span>
+        <span id="adbPill" class="pill pill-muted">Checking ADB...</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel upload-panel">
+        <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Choose or drop video file">
+          <input id="fileInput" type="file" accept="video/*,.mp4,.mov,.mkv,.webm,.avi,.m4v" hidden />
+          <div class="drop-icon">&#9654;</div>
+          <h2>Drop any video here or click to browse</h2>
+          <p id="selectedFileLabel">Supports MP4, MOV, MKV, WebM, AVI &mdash; portrait, landscape, square, or muted</p>
+        </div>
+
+        <div class="section-block">
+          <div class="block-header">
+            <h3>1. Fullscreen Layout (720&times;1280 Portrait Output)</h3>
+          </div>
+          <div class="layout-grid" id="layoutGrid">
+            <label class="layout-card active" data-mode="blurred_fill">
+              <input type="radio" name="layout_mode" value="blurred_fill" checked />
+              <div class="diagram diagram-blur">
+                <div class="diag-bg"></div>
+                <div class="diag-fg">16:9</div>
+              </div>
+              <div class="card-meta">
+                <strong>Blurred Fullscreen <span class="rec-tag">Recommended</span></strong>
+                <span>Full wide scene + soft blurred background</span>
+              </div>
+            </label>
+
+            <label class="layout-card" data-mode="center_crop">
+              <input type="radio" name="layout_mode" value="center_crop" />
+              <div class="diagram diagram-crop">
+                <div class="diag-fill">9:16</div>
+              </div>
+              <div class="card-meta">
+                <strong>Center-Crop Zoom</strong>
+                <span>Edge-to-edge upright fill (crops sides)</span>
+              </div>
+            </label>
+
+            <label class="layout-card" data-mode="black_bars">
+              <input type="radio" name="layout_mode" value="black_bars" />
+              <div class="diagram diagram-bars">
+                <div class="diag-fg">16:9</div>
+              </div>
+              <div class="card-meta">
+                <strong>Black Letterbox</strong>
+                <span>Original ratio with pure black padding</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="section-block options-row">
+          <label class="toggle-item">
+            <input id="autoCropToggle" type="checkbox" checked />
+            <div>
+              <strong>Auto-crop built-in black bars</strong>
+              <small>Strips baked-in letterbox margins before fitting</small>
+            </div>
+          </label>
+
+          <div class="select-item">
+            <label for="bitrateSelect"><strong>Target Bitrate</strong></label>
+            <select id="bitrateSelect">
+              <option value="1100">1100 kbps (Lower data)</option>
+              <option value="1300" selected>1300 kbps (Balanced Exact Match)</option>
+              <option value="1500">1500 kbps (Max clarity &lt; 1700 cap)</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="convertBtn" class="primary-btn" disabled>Convert to StarMaker Live Format</button>
+
+        <div id="progressCard" class="progress-card hidden">
+          <div class="progress-top">
+            <span id="stageLabel">Uploading...</span>
+            <span id="progressMeta">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressBar" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <p id="errorBanner" class="error-banner hidden"></p>
+        </div>
+      </section>
+
+      <section class="panel result-panel">
+        <div id="emptyResult" class="empty-state">
+          <div class="empty-badge">Ready for Verification</div>
+          <h3>Converted Video &amp; Live Checklist</h3>
+          <p>Convert a video to preview the exact 720&times;1280 output, inspect every Live Tool compliance check, download the MP4, or push directly to your phone.</p>
+        </div>
+
+        <div id="activeResult" class="result-content hidden">
+          <div class="preview-column">
+            <div class="phone-frame">
+              <video id="previewVideo" controls playsinline preload="metadata"></video>
+            </div>
+            <div class="action-buttons">
+              <a id="downloadBtn" class="primary-btn" href="#" download>Download MP4</a>
+              <button id="pushBtn" class="secondary-btn">Push to Phone (ADB)</button>
+            </div>
+            <div id="adbResultBox" class="adb-result hidden"></div>
+          </div>
+
+          <div class="checks-column">
+            <div class="verdict-row">
+              <span id="verdictBadge" class="verdict-badge">Checking...</span>
+              <span id="fileMetaSummary" class="file-meta"></span>
+            </div>
+            <div id="cropInfoLine" class="crop-info hidden"></div>
+            <ul id="checksList" class="checks-list"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section class="panel history-panel">
+      <div class="block-header">
+        <h3>Recent Conversions</h3>
+        <button id="refreshBtn" class="ghost-btn">Refresh</button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
